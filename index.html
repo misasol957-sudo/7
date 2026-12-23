@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IT-Империя: Симулятор разработки</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- AUTH -->
+    <section id="auth-screen" class="screen">
+      <div class="auth-shell">
+        <div class="auth-hero">
+          <div class="eyebrow">Браузерная экономическая стратегия</div>
+          <h1>IT-Империя</h1>
+          <p class="hero-lead">Собери команду, закрывай контракты, туши баги в реальном времени и выведи свою студию в топ рейтинга.</p>
+          <div class="hero-stats">
+            <div class="hero-stat"><span class="hero-stat-value">6+</span><span class="hero-stat-label">таблиц БД</span></div>
+            <div class="hero-stat"><span class="hero-stat-value">PvP</span><span class="hero-stat-label">рынок кадров</span></div>
+            <div class="hero-stat"><span class="hero-stat-value">Live</span><span class="hero-stat-label">игровой цикл</span></div>
+          </div>
+        </div>
+        <div class="auth-card card">
+          <div class="auth-tabs">
+            <button class="tab-btn active" data-auth-tab="login">Вход</button>
+            <button class="tab-btn" data-auth-tab="register">Регистрация</button>
+          </div>
+
+          <form id="login-form" class="auth-form">
+            <label class="field">
+              <span>Email</span>
+              <input type="email" id="login-email" placeholder="founder@studio.dev" required>
+            </label>
+            <label class="field">
+              <span>Пароль</span>
+              <input type="password" id="login-password" placeholder="••••••••" required minlength="4">
+            </label>
+            <button type="submit" class="btn btn-primary btn-full">Войти в студию</button>
+            <p class="form-hint">Тест: <code>player@demo.dev</code> / <code>demo1234</code> · Админ: <code>admin@demo.dev</code> / <code>admin1234</code></p>
+          </form>
+
+          <form id="register-form" class="auth-form hidden">
+            <label class="field">
+              <span>Название компании</span>
+              <input type="text" id="reg-company" placeholder="Neon Byte Studio" required minlength="2" maxlength="40">
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input type="email" id="reg-email" placeholder="founder@studio.dev" required>
+            </label>
+            <label class="field">
+              <span>Пароль</span>
+              <input type="password" id="reg-password" placeholder="Минимум 4 символа" required minlength="4">
+            </label>
+            <button type="submit" class="btn btn-primary btn-full">Создать компанию</button>
+          </form>
+          <div id="auth-error" class="form-error"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN APP -->
+    <section id="game-screen" class="screen hidden">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">&lt;/&gt;</div>
+          <div>
+            <div class="brand-name">IT-Империя</div>
+            <div class="brand-sub">симулятор разработки</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-item active" data-page="dashboard"><span class="nav-icon">⌂</span><span>Студия</span></button>
+          <button class="nav-item" data-page="contracts"><span class="nav-icon">▣</span><span>Контракты</span></button>
+          <button class="nav-item" data-page="staff"><span class="nav-icon">◉</span><span>Отдел кадров</span></button>
+          <button class="nav-item" data-page="market"><span class="nav-icon">⇄</span><span>Рынок</span></button>
+          <button class="nav-item" data-page="leaderboard"><span class="nav-icon">★</span><span>Рейтинг</span></button>
+          <button class="nav-item" data-page="profile"><span class="nav-icon">☺</span><span>Профиль</span></button>
+          <button class="nav-item admin-only hidden" data-page="admin"><span class="nav-icon">⚙</span><span>Админ</span></button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-company">
+            <div class="sidebar-company-label">Компания</div>
+            <div id="sidebar-company-name" class="sidebar-company-name">—</div>
+          </div>
+          <button id="logout-btn" class="btn btn-ghost btn-full">Выйти</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <div id="page-title" class="page-title">Студия</div>
+            <div id="page-subtitle" class="page-subtitle">Управляйте командой и доведите проекты до релиза</div>
+          </div>
+          <div class="topbar-stats">
+            <div class="stat-pill"><span class="stat-pill-label">Баланс</span><span id="stat-balance" class="stat-pill-value">$10 000</span></div>
+            <div class="stat-pill"><span class="stat-pill-label">Репутация</span><span id="stat-reputation" class="stat-pill-value">0</span></div>
+            <div class="stat-pill"><span class="stat-pill-label">Штат</span><span id="stat-staff" class="stat-pill-value">0</span></div>
+            <div class="stat-pill"><span class="stat-pill-label">Сложность</span><span id="stat-diff" class="stat-pill-value">1</span></div>
+          </div>
+        </header>
+
+        <div class="content">
+          <!-- DASHBOARD -->
+          <div id="page-dashboard" class="page">
+            <div class="grid-dashboard">
+              <div class="card card-span-2">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Текущий проект</div>
+                    <div class="card-subtitle">Прогресс разработки и критические баги</div>
+                  </div>
+                  <div id="project-status-badge" class="badge badge-muted">Нет проекта</div>
+                </div>
+                <div id="project-area" class="project-area">
+                  <div class="empty-state">
+                    <div class="empty-icon">▣</div>
+                    <div class="empty-title">Нет активного контракта</div>
+                    <div class="empty-text">Возьмите контракт на бирже, чтобы команда начала работу.</div>
+                    <button class="btn btn-primary" data-goto="contracts">Перейти к контрактам</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Команда</div>
+                    <div class="card-subtitle">Усталость и статус</div>
+                  </div>
+                </div>
+                <div id="dashboard-staff" class="staff-mini-list"></div>
+              </div>
+
+              <div class="card card-span-2">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Финансы студии</div>
+                    <div class="card-subtitle">Доходы и расходы (последние операции)</div>
+                  </div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="finance-chart" width="900" height="280"></canvas>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Журнал событий</div>
+                    <div class="card-subtitle">Последние операции</div>
+                  </div>
+                </div>
+                <div id="tx-log" class="tx-log"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CONTRACTS -->
+          <div id="page-contracts" class="page hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Биржа контрактов</div>
+                  <div class="card-subtitle">Выберите заказ. Чем сложнее — тем выше награда и дедлайн короче.</div>
+                </div>
+                <button id="refresh-contracts-btn" class="btn btn-ghost">Обновить</button>
+              </div>
+              <div id="contracts-list" class="contracts-grid"></div>
+            </div>
+          </div>
+
+          <!-- STAFF -->
+          <div id="page-staff" class="page hidden">
+            <div class="grid-staff">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Ваш штат</div>
+                    <div class="card-subtitle">Уровень, стресс и действия</div>
+                  </div>
+                </div>
+                <div id="my-staff-list" class="staff-list"></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Найм специалистов</div>
+                    <div class="card-subtitle">Свободные кандидаты на рынке</div>
+                  </div>
+                </div>
+                <div id="hire-list" class="hire-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MARKET -->
+          <div id="page-market" class="page hidden">
+            <div class="grid-market">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Аукцион редких специалистов</div>
+                    <div class="card-subtitle">Общий рынок для всех игроков. Побеждает ставка, когда таймер истекает.</div>
+                  </div>
+                  <div id="auction-timer" class="badge badge-accent">—</div>
+                </div>
+                <div id="auction-area" class="auction-area"></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Правила рынка</div>
+                    <div class="card-subtitle">Как работает PvP-аукцион</div>
+                  </div>
+                </div>
+                <div class="rules-list">
+                  <div class="rule"><span class="rule-num">1</span><span>На аукцион выставляется редкий специалист со случайными характеристиками.</span></div>
+                  <div class="rule"><span class="rule-num">2</span><span>Ставка должна быть выше текущей минимум на $100.</span></div>
+                  <div class="rule"><span class="rule-num">3</span><span>Когда таймер доходит до нуля, специалист переходит лидеру ставок (если баланс позволяет).</span></div>
+                  <div class="rule"><span class="rule-num">4</span><span>Средства резервируются логикой ставки; при перебитии предыдущая ставка освобождается.</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LEADERBOARD -->
+          <div id="page-leaderboard" class="page hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Глобальный рейтинг студий</div>
+                  <div class="card-subtitle">Сортировка по капиталу (баланс + ценность штата)</div>
+                </div>
+                <button id="refresh-leaderboard-btn" class="btn btn-ghost">Обновить</button>
+              </div>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr><th>#</th><th>Компания</th><th>Баланс</th><th>Репутация</th><th>Сотрудников</th><th>Капитал</th></tr>
+                  </thead>
+                  <tbody id="leaderboard-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- PROFILE -->
+          <div id="page-profile" class="page hidden">
+            <div class="card" style="max-width:760px;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Персонализация</div>
+                  <div class="card-subtitle">Настройте студию под себя (сохраняется в профиле)</div>
+                </div>
+              </div>
+              <form id="profile-form" class="admin-form" style="grid-template-columns:1fr 1fr;">
+                <label class="field" style="grid-column:span 1;"><span>Имя основателя</span><input id="pf-founder" class="input" placeholder="Ваше имя"></label>
+                <label class="field" style="grid-column:span 1;"><span>Название компании</span><input id="pf-company" class="input" placeholder="Название студии"></label>
+                <label class="field" style="grid-column:span 1;"><span>Режим</span>
+                  <select id="pf-mode" class="input">
+                    <option value="light">Светлая</option>
+                    <option value="dark">Тёмная</option>
+                  </select>
+                </label>
+                <label class="field" style="grid-column:span 1;"><span>Тема акцента</span>
+                  <select id="pf-theme" class="input">
+                    <option value="green">Зелёная (по умолчанию)</option>
+                    <option value="blue">Синяя</option>
+                    <option value="amber">Янтарная</option>
+                    <option value="pink">Розовая</option>
+                  </select>
+                </label>
+                <label class="field" style="grid-column:span 1;"><span>Девиз студии</span><input id="pf-motto" class="input" placeholder="Делаем продукты, а не баги"></label>
+                <button class="btn btn-primary" type="submit" style="grid-column:span 2;">Сохранить</button>
+              </form>
+              <div id="profile-preview" class="empty-text" style="margin-top:8px;"></div>
+            </div>
+          </div>
+
+          <!-- ADMIN -->
+          <div id="page-admin" class="page hidden">
+            <div class="admin-grid">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Игроки</div>
+                    <div class="card-subtitle">Аккаунты, баланс, активность</div>
+                  </div>
+                  <button id="admin-reset-season" class="btn btn-danger">Сброс сезона</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="table">
+                    <thead><tr><th>Компания</th><th>Email</th><th>Баланс</th><th>Реп.</th><th>Роль</th><th>Статус</th><th>Действие</th></tr></thead>
+                    <tbody id="admin-users-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Журнал транзакций</div>
+                    <div class="card-subtitle">Контроль начислений/списаний</div>
+                  </div>
+                </div>
+                <div class="table-wrap table-wrap-compact">
+                  <table class="table">
+                    <thead><tr><th>Время</th><th>Пользователь</th><th>Сумма</th><th>Тип</th><th>Описание</th></tr></thead>
+                    <tbody id="admin-tx-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Справочник контрактов</div>
+                    <div class="card-subtitle">Добавление контракта</div>
+                  </div>
+                </div>
+                <form id="admin-contract-form" class="admin-form">
+                  <input id="ac-title" class="input" placeholder="Название" required>
+                  <input id="ac-difficulty" class="input" type="number" min="1" max="5" placeholder="Сложность (1-5)" required>
+                  <input id="ac-reward" class="input" type="number" min="100" placeholder="Награда $" required>
+                  <input id="ac-points" class="input" type="number" min="10" placeholder="Очки работы" required>
+                  <input id="ac-deadline" class="input" type="number" min="20" placeholder="Дедлайн (сек)" required>
+                  <button class="btn btn-primary" type="submit">Добавить контракт</button>
+                </form>
+                <div id="admin-contracts-list" class="admin-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Справочник сотрудников</div>
+                    <div class="card-subtitle">Добавление кандидата</div>
+                  </div>
+                </div>
+                <form id="admin-employee-form" class="admin-form">
+                  <input id="ae-name" class="input" placeholder="Имя" required>
+                  <select id="ae-specialty" class="input">
+                    <option value="Frontend">Frontend</option>
+                    <option value="Backend">Backend</option>
+                    <option value="Design">Design</option>
+                    <option value="QA">QA</option>
+                  </select>
+                  <input id="ae-salary" class="input" type="number" min="100" placeholder="Зарплата $" required>
+                  <input id="ae-speed" class="input" type="number" min="1" max="20" placeholder="Скорость" required>
+                  <select id="ae-rarity" class="input">
+                    <option value="common">common</option>
+                    <option value="rare">rare</option>
+                    <option value="epic">epic</option>
+                  </select>
+                  <button class="btn btn-primary" type="submit">Добавить сотрудника</button>
+                </form>
+                <div id="admin-employees-list" class="admin-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

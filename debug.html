@@ -1,0 +1,13 @@
+<!doctype html>
+<html><head><meta charset="UTF-8"><title>debug</title></head>
+<body>
+<pre id="out">loading...</pre>
+<script>
+window.addEventListener('error', e => { document.getElementById('out').textContent += '\nERR:' + e.message + ' @' + e.filename + ':' + e.lineno; });
+window.addEventListener('unhandledrejection', e => { document.getElementById('out').textContent += '\nREJ:' + (e.reason && e.reason.message ? e.reason.message : e.reason); });
+</script>
+<script type="module">
+import './js/app.js';
+document.getElementById('out').textContent += '\nMODULE OK';
+</script>
+</body></html>
